@@ -1,0 +1,55 @@
+{
+  "title": "El botón prohibido",
+  "fps": 30,
+  "duration": 11,
+  "seed": 4,
+  "style": {"background": "#BDE0FE", "ground": "#A2D2FF", "environment": "studio"},
+  "camera": {"pos": [0, -6.8, 2.2], "target": [0, 0, 1.0], "lens": 45},
+  "actors": [
+    {"id": "bob", "type": "character", "color": "#FFB703", "pos": [-0.7, 0, 0], "eyes": "big", "hat": "cap", "hat_color": "#E63946"},
+    {"id": "boton", "type": "prop", "shape": "button", "color": "#E63946", "size": [0.9, 0.9, 0.7], "pos": [0.75, 0.3, 0]},
+    {"id": "cartel", "type": "prop", "shape": "text", "text": "NO", "color": "#E63946", "size": [0.6, 0.4, 0.6], "pos": [0.75, 0.6, 1.1]}
+  ],
+  "timeline": [
+    {"t": 0.0, "actor": "boton", "do": "fall", "dur": 0.9, "from_height": 4},
+    {"t": 0.3, "actor": "cartel", "do": "pop_in"},
+    {"t": 1.2, "actor": "bob", "do": "look", "x": 1, "y": -0.3},
+    {"t": 1.4, "actor": "bob", "do": "emote", "symbol": "?", "dur": 1.2},
+    {"t": 1.6, "actor": "bob", "do": "mouth", "shape": "o"},
+    {"t": 2.8, "actor": "bob", "do": "look", "x": 0, "y": 0},
+    {"t": 2.8, "actor": "bob", "do": "brow", "angle": -18},
+    {"t": 2.9, "actor": "bob", "do": "mouth", "shape": "grin"},
+    {"t": 3.0, "actor": "camera", "do": "punch_in", "amount": 1.8, "dur": 0.25, "target": [-0.7, 0, 1.0]},
+    {"t": 3.8, "actor": "camera", "do": "move", "pos": [0, -6.8, 2.2], "target": [0, 0, 1.0], "dur": 0.01},
+    {"t": 3.8, "actor": "camera", "do": "lens", "to": 45, "dur": 0.01},
+    {"t": 4.3, "actor": "bob", "do": "hop", "to": [0.05, 0, 0], "height": 0.6, "dur": 0.55},
+    {"t": 5.0, "actor": "bob", "do": "arms_up", "angle": 120, "dur": 0.25},
+    {"t": 5.3, "actor": "boton", "do": "squash", "amount": 0.45, "dur": 0.3, "sfx": "click"},
+    {"t": 5.35, "actor": "bob", "do": "arms_down", "dur": 0.2},
+    {"t": 5.6, "actor": "sfx", "do": "sfx", "name": "alarm", "vol": 0.7},
+    {"t": 5.6, "actor": "camera", "do": "shake", "amp": 0.12, "dur": 1.2},
+    {"t": 5.6, "actor": "bob", "do": "color", "to": "#FF4D6D", "dur": 0.3},
+    {"t": 5.7, "actor": "bob", "do": "mouth", "shape": "open"},
+    {"t": 5.7, "actor": "bob", "do": "brow", "angle": 25},
+    {"t": 5.7, "actor": "bob", "do": "emote", "symbol": "!", "color": "#FF3B30", "dur": 1.3},
+    {"t": 5.8, "actor": "bob", "do": "jump", "height": 1.2, "dur": 0.6},
+    {"t": 7.0, "actor": "bob", "do": "move", "to": [0.25, 0, 0], "dur": 0.4},
+    {"t": 7.0, "actor": "bob", "do": "tilt", "angle": -90, "axis": "y", "dur": 0.4, "ease": "in"},
+    {"t": 7.1, "actor": "bob", "do": "eyes_closed", "dur": 0.15},
+    {"t": 7.5, "do": "burst", "at": [-0.3, 0, 0.8], "count": 50},
+    {"t": 8.2, "actor": "cartel", "do": "spin", "angle": 360, "dur": 0.6},
+    {"t": 8.9, "actor": "sfx", "do": "sfx", "name": "sad_trombone", "vol": 0.8}
+  ],
+  "texts": [
+    {"text": "NUNCA presiones el botón rojo", "start": 0.2, "end": 3.0, "pos": "top"},
+    {"text": "...", "start": 3.0, "end": 4.3, "pos": "top", "size": 140},
+    {"text": "se lo advertimos 💀", "start": 7.3, "end": 11, "pos": "top"}
+  ],
+  "music": {"mood": "sneaky", "volume": 0.22},
+  "publish": {
+    "slug": "boton-prohibido",
+    "title": "Nunca presiones el botón rojo 😳 #shorts",
+    "description": "Bob no pudo resistirse... ¿tú lo habrías presionado?",
+    "hashtags": ["#shorts", "#animacion3d", "#humor", "#blender"]
+  }
+}

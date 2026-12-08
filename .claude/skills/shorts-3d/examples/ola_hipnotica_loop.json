@@ -1,0 +1,136 @@
+{
+  "title": "Ola hipnótica (loop)",
+  "fps": 30,
+  "duration": 8,
+  "seed": 2,
+  "style": {
+    "background": "#E0D7FF",
+    "ground": "#CDC1FF",
+    "environment": "studio"
+  },
+  "camera": {
+    "pos": [
+      0,
+      -6.5,
+      4.6
+    ],
+    "target": [
+      0,
+      0,
+      0.3
+    ],
+    "lens": 40,
+    "idle_drift": false
+  },
+  "actors": [
+    {
+      "id": "grid",
+      "type": "array",
+      "shape": "cube",
+      "count": [
+        7,
+        7
+      ],
+      "spacing": 0.36,
+      "piece_size": 0.3,
+      "colors": [
+        "#FF6B6B",
+        "#FFD93D",
+        "#6BCB77",
+        "#4D96FF",
+        "#C77DFF"
+      ],
+      "material": "glossy",
+      "wave": {
+        "mode": "height",
+        "pattern": "radial",
+        "amp": 0.35,
+        "period": 2.0,
+        "freq": 0.45
+      }
+    },
+    {
+      "id": "bolita",
+      "type": "character",
+      "color": "#FF8FAB",
+      "body": "round",
+      "eyes": "big",
+      "scale": 0.45,
+      "pos": [
+        0,
+        0,
+        0.7
+      ],
+      "arms": false
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0.0,
+      "actor": "grid",
+      "do": "spin",
+      "angle": 360,
+      "dur": 8.0,
+      "ease": "linear",
+      "sfx": null
+    },
+    {
+      "t": 0.0,
+      "actor": "bolita",
+      "do": "jump",
+      "height": 0.5,
+      "times": 4,
+      "dur": 8.0,
+      "sfx": "hop",
+      "vol": 0.3
+    },
+    {
+      "t": 2.0,
+      "actor": "bolita",
+      "do": "look",
+      "x": -1,
+      "y": 0.4
+    },
+    {
+      "t": 4.0,
+      "actor": "bolita",
+      "do": "look",
+      "x": 1,
+      "y": 0.4
+    },
+    {
+      "t": 6.0,
+      "actor": "bolita",
+      "do": "look",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "texts": [
+    {
+      "text": "¿Cuántas veces lo viste? 👀",
+      "start": 0.0,
+      "end": 8.0,
+      "pos": "top",
+      "anim": "fade",
+      "size": 80
+    }
+  ],
+  "music": {
+    "mood": "hypnotic",
+    "volume": 0.3
+  },
+  "sfx_volume": 0.5,
+  "publish": {
+    "slug": "ola-hipnotica",
+    "title": "No puedes dejar de mirarlo 🌀 #shorts",
+    "description": "Loop perfecto… ¿cuántas vueltas aguantaste?",
+    "hashtags": [
+      "#shorts",
+      "#satisfying",
+      "#loop",
+      "#animacion3d",
+      "#oddlysatisfying"
+    ]
+  }
+}

@@ -561,6 +561,17 @@ def mix(cues, spec, out):
                 i = int(c["t"] * SR)
                 w = int(0.35 * SR)
                 duck[i:i + w] = np.minimum(duck[i:i + w], np.linspace(0.55, 1, len(duck[i:i + w])))
+        # la música baja más mientras habla el narrador
+        for vc in spec.get("_voice_clips", []):
+            i, j = int(vc["t"] * SR), int((vc["t"] + vc["dur"]) * SR)
+            r = int(0.15 * SR)
+            lvl = music.get("duck_voice", 0.35)
+            seg = np.full(max(0, min(n, j + r) - max(0, i - r)), lvl)
+            if len(seg) > 2 * r:
+                seg[:r] = np.linspace(1, lvl, r)
+                seg[-r:] = np.linspace(lvl, 1, r)
+            a0 = max(0, i - r)
+            duck[a0:a0 + len(seg)] = np.minimum(duck[a0:a0 + len(seg)], seg)
         track[:len(mu)] += mu[:n] * mvol * duck[:len(mu)]
     # efectos (con un poco de dedupe: misma cue en <60 ms se ignora)
     last = {}
@@ -574,6 +585,14 @@ def mix(cues, spec, out):
             continue
         j = min(n, i + len(x))
         track[i:j] += x[:j - i] * c.get("vol", 0.8) * spec.get("sfx_volume", 0.7)
+    # voces (narrador / diálogos)
+    for vc in spec.get("_voice_clips", []):
+        x = load_audio_file(vc["path"])
+        i = int(vc["t"] * SR)
+        if i >= n:
+            continue
+        j = min(n, i + len(x))
+        track[i:j] += x[:j - i] * vc.get("vol", 1.0) * 0.9
     # limitador suave
     track = np.tanh(track * 1.1) / np.tanh(1.1)
     write_wav(out, norm(track, 0.95) if np.max(np.abs(track)) > 0.95 else track)

@@ -38,6 +38,19 @@ ideas ya hechas (revisa `videos/listos/*/guion.json` y `videos/ideas_usadas.md`)
 Variaciones que renuevan un formato: cambiar personaje (color/sombrero), objeto central
 (botón → palanca/dona/moneda), lugar (paleta noche, día), giro final distinto.
 
+## Formatos con narrador (voz en off)
+
+| Formato | Cómo usar la voz |
+|---|---|
+| **Storytime absurdo** | narrador serio tipo documental ("Este es Bob. Bob tenía un sueño…") contrastando con un desastre visual |
+| **Documental de naturaleza** | voz susurrada estilo safari observando a los personajes como animales ("El frijol amarillo acecha a su presa: una dona") |
+| **Diálogo de 2 personajes** | `speaker` distinto para cada uno con voces contrastantes (grave vs aguda); boca sincronizada |
+| **Dato curioso + demostración** | narrador explica algo simple ("¿Sabías que…?") y los personajes lo actúan de forma exagerada |
+| **Narrador que se equivoca** | el narrador anuncia algo y la animación hace lo contrario; el personaje mira a cámara (`look` y=0, `punch_in`) |
+
+Reglas: primera frase ≤ 1.5 s y con gancho; 2–4 frases en total; el remate visual llega
+**después** de la frase que lo prepara, seguido de silencio + efecto.
+
 ## Loops de objetos (satisfying / hipnóticos)
 
 | Idea | Cómo hacerlo |

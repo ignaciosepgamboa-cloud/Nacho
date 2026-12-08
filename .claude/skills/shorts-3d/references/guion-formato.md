@@ -166,3 +166,33 @@ click, coin, confetti, ding, drumroll, explosion, gulp, honk, hop, huh, magic, p
 record_scratch, rimshot, rumble, sad_trombone, slide_down, slide_up, sparkle, splat, squeak,
 thud, tick, whistle_down, whoosh, whoosh_hit.
 Para reemplazar uno por un archivo real: `assets/sfx/<nombre>.wav`.
+
+### voice y narration (narrador / diálogos)
+
+```jsonc
+"voice": {
+  "provider": "auto",            // auto | elevenlabs | piper | espeak
+  "voice_id": "pNInz6obpgDQGcFmaJgB",   // ElevenLabs: id de voz de tu cuenta/biblioteca; Piper: nombre del modelo
+  "model": "eleven_multilingual_v2",    // ElevenLabs (habla español natural)
+  "stability": 0.4, "similarity": 0.8, "style": 0.35,   // ElevenLabs: menos stability = más expresivo
+  "speed": 1.0,                  // 0.8–1.3 (cambia el tempo sin cambiar el tono)
+  "volume": 1.0, "gain_db": 0,
+  "captions": true,              // subtítulos automáticos de lo que se dice
+  "caption_pos": 0.75, "caption_style": "classic", "caption_size": 78, "caption_words": 4,
+  "speakers": {                  // voz distinta por personaje
+    "bob": {"voice_id": "<id voz aguda>", "stability": 0.3, "espeak_pitch": 75}
+  }
+},
+"narration": [
+  {"t": 0.3, "text": "Este es Bob."},                       // narrador
+  {"t": 2.0, "text": "¡Yo no fui!", "speaker": "bob"},      // diálogo: Bob mueve la boca
+  {"text": "Spoiler: sí fue él.", "caption": false}          // sin "t": va justo después de la anterior
+]
+```
+
+- Las líneas no se pueden pisar: si una empieza antes de que termine la anterior, se corre.
+- Duración real de cada línea: `_trabajo/<slug>/guion_expandido.json` → `_voice_clips`.
+  Ajusta las acciones para que el remate visual ocurra **después** de la frase que lo prepara.
+- `espeak_voice` (`es-419`, `es`), `espeak_speed`, `espeak_pitch` solo aplican al respaldo espeak.
+- Voces ElevenLabs: elige en https://elevenlabs.io/app/voice-library (filtrar por español) y copia
+  el *voice ID*. La API key va en `ELEVENLABS_API_KEY` o `assets/elevenlabs_key.txt` (nunca en el guion).

@@ -1,3 +1,8 @@
 videos/_trabajo/
 .claude/skills/shorts-3d/.venv/
 __pycache__/
+.claude/skills/shorts-3d/.tts_cache/
+.claude/skills/shorts-3d/assets/elevenlabs_key.txt
+.claude/skills/shorts-3d/assets/voices/*.onnx
+.claude/skills/shorts-3d/assets/voices/*.onnx.json
+.env

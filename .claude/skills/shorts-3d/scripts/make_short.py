@@ -6,12 +6,21 @@
     # 2) render completo (reanudable: si se corta, vuelve a ejecutar lo mismo)
     python3 make_short.py guion.json [--quality draft|final]
 
-Salida (por defecto en ./videos):
-    videos/listos/AAAA-MM-DD_<slug>/<slug>.mp4      <- el video para subir
-    videos/listos/AAAA-MM-DD_<slug>/miniatura.jpg
-    videos/listos/AAAA-MM-DD_<slug>/publicacion.txt  <- título, descripción y hashtags
-    videos/listos/AAAA-MM-DD_<slug>/guion.json       <- el guion usado (para rehacer/variar)
-    videos/_trabajo/<slug>/                          <- frames y temporales (no se suben a git)
+Carpeta de salida (RAIZ), en este orden:
+    1. --root <carpeta>
+    2. variable de entorno SHORTS_DIR
+    3. ~/Documentos/CLAUDE PROYECTOS/videos   (o ~/Documents/... en Mac/Windows, donde
+       la carpeta se ve como "Documentos" pero su ruta real es Documents)
+    4. ./videos  (si no existe ninguna carpeta de Documentos, p. ej. en un servidor)
+
+Dentro de RAIZ:
+    listos/AAAA-MM-DD_<slug>/<slug>.mp4      <- el video para subir
+    listos/AAAA-MM-DD_<slug>/miniatura.jpg
+    listos/AAAA-MM-DD_<slug>/publicacion.txt  <- título, descripción y hashtags
+    listos/AAAA-MM-DD_<slug>/guion.json       <- el guion usado (para rehacer/variar)
+    guiones/                                  <- guiones en preparación
+    ideas_usadas.md                           <- registro para no repetir ideas
+    _trabajo/<slug>/                          <- frames, voces y temporales (se pueden borrar)
 """
 import argparse
 import datetime
@@ -31,6 +40,18 @@ sys.path.insert(0, HERE)
 def slugify(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:50] or "short"
+
+
+def default_root():
+    if os.environ.get("SHORTS_DIR"):
+        return os.path.expanduser(os.environ["SHORTS_DIR"])
+    home = os.path.expanduser("~")
+    for docs in ("Documentos", "Documents", os.path.join("OneDrive", "Documentos"),
+                 os.path.join("OneDrive", "Documents")):
+        d = os.path.join(home, docs)
+        if os.path.isdir(d):
+            return os.path.join(d, "CLAUDE PROYECTOS", "videos")
+    return os.path.join(os.getcwd(), "videos")
 
 
 def run(cmd, log=None):
@@ -70,10 +91,12 @@ def main():
     ap.add_argument("spec")
     ap.add_argument("--preview", action="store_true", help="solo hoja de contacto con stills")
     ap.add_argument("--quality", choices=["preview", "draft", "final"], default=None)
-    ap.add_argument("--root", default=os.path.join(os.getcwd(), "videos"))
+    ap.add_argument("--root", default=None, help="carpeta raíz de salida (ver docstring)")
     ap.add_argument("--stills", default=None, help="instantes para --preview (ej: 0.5,2,4)")
     ap.add_argument("--fresh", action="store_true", help="borra frames previos y renderiza de cero")
     a = ap.parse_args()
+    a.root = os.path.abspath(a.root or default_root())
+    print(f"[make] carpeta de salida: {a.root}")
 
     with open(a.spec, encoding="utf-8") as f:
         spec = json.load(f)
@@ -86,8 +109,18 @@ def main():
     slug = pub.get("slug") or slugify(spec.get("title", "short"))
     work = os.path.join(a.root, "_trabajo", slug)
     os.makedirs(work, exist_ok=True)
+    os.makedirs(os.path.join(a.root, "guiones"), exist_ok=True)
     py = sys.executable
     dur = spec.get("duration", 12)
+    original_spec_path = a.spec
+
+    # Voz del narrador / diálogos: se genera ANTES del render (agrega subtítulos y 'talk')
+    if spec.get("narration"):
+        from narrator import expand_spec
+        spec = expand_spec(spec, work)
+        a.spec = os.path.join(work, "guion_expandido.json")
+        with open(a.spec, "w", encoding="utf-8") as f:
+            json.dump(spec, f, ensure_ascii=False, indent=1)
 
     if a.preview:
         pdir = os.path.join(work, "preview")
@@ -135,7 +168,13 @@ def main():
     mp4 = os.path.join(final_dir, f"{slug}.mp4")
     from compose import compose
     compose(frames, spec, audio, mp4, os.path.join(final_dir, "miniatura.jpg"))
-    shutil.copy(a.spec, os.path.join(final_dir, "guion.json"))
+    shutil.copy(original_spec_path, os.path.join(final_dir, "guion.json"))
+    log_path = os.path.join(a.root, "ideas_usadas.md")
+    if not os.path.exists(log_path):
+        with open(log_path, "w", encoding="utf-8") as f:
+            f.write("# Ideas ya renderizadas\n\n| fecha | slug | título |\n|---|---|---|\n")
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(f"| {day} | {slug} | {pub.get('title', spec.get('title', ''))} |\n")
     tags = pub.get("hashtags", ["#shorts", "#animacion3d"])
     with open(os.path.join(final_dir, "publicacion.txt"), "w", encoding="utf-8") as f:
         f.write(f"TÍTULO:\n{pub.get('title', spec.get('title', slug))}\n\n")

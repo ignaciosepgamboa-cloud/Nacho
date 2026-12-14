@@ -61,7 +61,7 @@ actors = [
             + [{"prim": "sphere", "size": [0.05, 0.36, 0.16], "pos": [1.38, 0, 0.5], "color": "#141414", "material": "plastic"}]},
   {"id": "parabrisas", "type": "model", "parent": "auto", "color": "#BFE3F5", "material": "glass",
    "parts": [{"prim": "box", "size": [0.025, 0.78, 0.2], "pos": [0.33, 0, 0.97], "rot": [0, -22, 0], "bevel": 0.01}]},
-  {"id": "anio", "type": "prop", "shape": "text", "text": "1947", "color": "#FFC53D", "material": "metal", "size": [1.1, 0.5, 0.5], "pos": [0, 2.2, 1.9]},
+  {"id": "anio", "type": "prop", "shape": "text", "text": "1947", "color": "#FFC53D", "material": "metal", "size": [1.1, 0.5, 0.5], "pos": [0, 1.6, 0.85]},
 ]
 
 PANELS = ["cola", "centro", "frente"]

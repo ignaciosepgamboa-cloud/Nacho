@@ -118,6 +118,13 @@ Antes de decir que está listo:
 5. Entrega al usuario la ruta del MP4 y el contenido de `publicacion.txt`; si la herramienta
    `SendUserFile` está disponible, envía el MP4 y la miniatura.
 
+## Serie "¿Sabías cómo se creó…?" (autos armados pieza por pieza)
+
+Para pedidos tipo "cómo se creó el <auto>": copia `examples/autos/ferrari_125s.py`, verifica los
+datos históricos con búsqueda web, adapta proporciones/piezas/colores del modelo y genera el guion
+en `<RAIZ>/guiones/`. Usa actores `model` (piezas), `group` (tornamesa), `fly_in` (ensamblado),
+`wireframe` (plano de diseño) y `color` (pintura). Detalles en `references/ideas.md`.
+
 ## Voz del narrador y diálogos
 
 Agrega `narration` (y opcionalmente `voice`) al guion; ver detalles en `references/guion-formato.md`.

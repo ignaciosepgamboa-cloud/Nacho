@@ -87,6 +87,28 @@ coin, gift (con "ribbon"), button (botón rojo gigante), star, heart, text` (con
 ```
 Para que el loop sea perfecto: `duration` múltiplo de `period`.
 
+**model** — objeto compuesto por piezas (autos, máquinas, muebles…). Ver `examples/autos/`.
+```jsonc
+{"id": "frente", "type": "model", "parent": "auto", "color": "#C9CED6", "material": "metal",
+ "wireframe": 0.006,            // opcional: modo "plano de diseño" (solo aristas luminosas)
+ "parts": [
+   {"prim": "superbody", "size": [2.8, 1.05, 0.62], "pos": [0,0,0.52], "exp": [0.42,0.5],
+    "nose": 0.72, "tail": 0.95, "taper": 0.72, "cut": [0.42, null],          // carrocería de auto
+    "cutout": {"pos": [-0.1,0,1.1], "size": [0.9,0.8,0.5]}},                  // hueco (cabina)
+   {"prim": "box|sphere|cylinder|cone|torus|text", "size": [x,y,z], "pos": [x,y,z], "rot": [rx,ry,rz],
+    "color": "#hex", "material": "metal", "emission": 3, "bevel": 0.02},
+   {"prim": "torus", "radius": 0.215, "tube": 0.095, "pos": [0,0,0.31], "rot": [90,0,0]}  // neumático
+ ]}
+```
+- `pos` de cada pieza = su **centro**, relativo al actor. Las piezas sin `color` usan el del actor
+  (y cambian con la acción `color`, p. ej. "pintar" la carrocería).
+- `superbody`: superelipsoide alargado en X (frente en +X). `exp` < 0.5 = más cuadrado;
+  `nose`/`tail` = altura relativa de capó/cola; `taper` = ancho en los extremos;
+  `cut: [xmin, xmax]` deja solo ese tramo → armar la carrocería en paneles que encajan.
+
+**group** — pivote vacío. Los actores con `"parent": "<id>"` se mueven y giran con él (sus `pos`
+pasan a ser relativas al padre). Ideal para una tornamesa: el auto entero es un grupo que gira.
+
 ### timeline
 
 Cada entrada: `{"t": segundo_inicio, "actor": "id" | "camera" | "sfx", "do": "acción", "dur": s, ...}`.
@@ -108,6 +130,7 @@ con `"sfx": null`, ajusta volumen con `"vol": 0.5`.
 | `squash` | `amount` (0.2–0.5) aplastarse y volver | squeak |
 | `wobble` | `amount` gelatina | boing |
 | `pop_in` / `pop_out` | aparecer / desaparecer con rebote | pop |
+| `fly_in` | `from` [dx,dy,dz] desplazamiento de llegada, `spin`, `land_sfx` — pieza que llega volando y encaja (ensamblado) | whoosh + clunk |
 | `show` / `hide` | instantáneo | — |
 | `grow` | `to` escala (1 = normal) | slide_up/down |
 | `shake` | `amp`, `decay` | rumble |
@@ -164,7 +187,8 @@ con `"sfx": null`, ajusta volumen con `"vol": 0.5`.
 Efectos disponibles (`audio.py demo` los exporta para escucharlos): alarm, blip, boing, bonk,
 click, coin, confetti, ding, drumroll, explosion, gulp, honk, hop, huh, magic, pop,
 record_scratch, rimshot, rumble, sad_trombone, slide_down, slide_up, sparkle, splat, squeak,
-thud, tick, whistle_down, whoosh, whoosh_hit.
+thud, tick, whistle_down, whoosh, whoosh_hit, clunk (pieza que encaja), ratchet (llave de impacto),
+spray (pintura), engine_rev (motor V12 acelerando).
 Para reemplazar uno por un archivo real: `assets/sfx/<nombre>.wav`.
 
 ### voice y narration (narrador / diálogos)

@@ -51,6 +51,31 @@ Variaciones que renuevan un formato: cambiar personaje (color/sombrero), objeto 
 Reglas: primera frase ≤ 1.5 s y con gancho; 2–4 frases en total; el remate visual llega
 **después** de la frase que lo prepara, seguido de silencio + efecto.
 
+## Serie "¿Sabías cómo se creó…?" (autos famosos armados pieza por pieza)
+
+Plantilla: `examples/autos/ferrari_125s.py` (genera el guion; copiar y adaptar por modelo).
+Estructura (~25 s): gancho con el auto terminado girando → se desarma → año/dato de origen →
+plano de diseño (wireframe) → chasis → motor (zoom) → ruedas/interior → carrocería por paneles
+(en metal sin pintar) → pintura del color icónico → vuelta final + confeti → "¿Qué auto armamos después? 👇".
+
+Reglas: datos **verificados con búsqueda web** antes de escribir textos (año, motor, diseñador,
+debut); si un dato no se confirma, no se dice. Nada de logos/emblemas de marca: auto estilizado tipo juguete.
+Nombrar la marca en textos/títulos es correcto (es contenido informativo).
+
+Próximos modelos sugeridos (cada uno con su "pieza estrella"):
+| Auto | Forma | Pieza/dato estrella a verificar |
+|---|---|---|
+| VW Escarabajo | redondo, capó trasero | motor trasero refrigerado por aire |
+| Ford Modelo T | alto, cuadrado, ruedas finas | línea de montaje en serie |
+| Mini clásico | caja pequeña, ruedas en las esquinas | motor transversal para ganar espacio |
+| Lamborghini Countach | cuña plana | puertas de tijera |
+| DeLorean DMC-12 | cuña, acero inoxidable sin pintar | puertas de ala de gaviota |
+| Porsche 911 | lágrima, faros redondos | motor bóxer trasero |
+| Ford Mustang 1964 | capó largo, cola corta | "pony car" |
+| Fiat 500 (1957) | burbuja diminuta | techo de lona |
+| Tesla Model S | sedán liso | batería plana en el piso (sin motor de combustión) |
+| Bugatti Veyron | redondeado ancho | motor W16 |
+
 ## Loops de objetos (satisfying / hipnóticos)
 
 | Idea | Cómo hacerlo |

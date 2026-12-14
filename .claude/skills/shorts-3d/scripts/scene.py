@@ -710,6 +710,180 @@ class ArrayActor(Actor):
             piv.keyframe_insert("rotation_euler", frame=frame)
 
 
+# --------------------------------------------------------------------------- modelos compuestos
+
+
+def superbody_mesh(name, L, W, H, e1=0.45, e2=0.45, nose=0.7, tail=0.9, taper=0.8, cut=None, seg=64, ring=32):
+    """Carrocería tipo auto: superelipsoide alargado en X (frente en +X), con capó más bajo
+    (nose), cola (tail) y ancho afinado en los extremos (taper). `cut` = [xmin, xmax] deja solo
+    ese tramo (cerrando los cortes) para armar el auto por paneles que encajan perfecto."""
+    import bmesh
+
+    def sgnpow(v, e):
+        return math.copysign(abs(v) ** e, v)
+
+    bm = bmesh.new()
+    rows = []
+    for i in range(ring + 1):
+        th = -math.pi / 2 + math.pi * i / ring
+        row = []
+        for j in range(seg):
+            ph = -math.pi + 2 * math.pi * j / seg
+            x = L / 2 * sgnpow(math.cos(th), e1) * sgnpow(math.cos(ph), e2)
+            y = W / 2 * sgnpow(math.cos(th), e1) * sgnpow(math.sin(ph), e2)
+            z = H / 2 * sgnpow(math.sin(th), e1)
+            u = x / (L / 2)  # -1 cola … +1 nariz
+            hz = 1 + (nose - 1) * max(u, 0) ** 1.5 + (tail - 1) * max(-u, 0) ** 1.5
+            wy = 1 + (taper - 1) * abs(u) ** 2.5
+            if z > 0:
+                z *= hz
+            else:
+                z *= 0.55  # piso más plano
+            row.append(bm.verts.new((x, y * wy, z)))
+        rows.append(row)
+    for i in range(ring):
+        for j in range(seg):
+            a, b = rows[i][j], rows[i][(j + 1) % seg]
+            c, d = rows[i + 1][(j + 1) % seg], rows[i + 1][j]
+            if len({a, b, c, d}) == 4:
+                try:
+                    bm.faces.new((a, b, c, d))
+                except ValueError:
+                    pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if cut:
+        from mathutils import Vector
+        xmin, xmax = cut
+        if xmin is not None and xmin > -L:
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector((xmin, 0, 0)), plane_no=Vector((1, 0, 0)),
+                                       clear_inner=True)
+            edges = [e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+            if edges:
+                bmesh.ops.holes_fill(bm, edges=edges)
+        if xmax is not None and xmax < L:
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector((xmax, 0, 0)), plane_no=Vector((1, 0, 0)),
+                                       clear_outer=True)
+            edges = [e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+            if edges:
+                bmesh.ops.holes_fill(bm, edges=edges)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    link(o)
+    return o
+
+
+def build_part(name, part, parent, default_mat, font):
+    """Crea una sub-pieza de un modelo compuesto. Devuelve (objeto, usa_material_del_actor)."""
+    kind = part.get("prim", "box")
+    size = part.get("size", [0.2, 0.2, 0.2])
+    if isinstance(size, (int, float)):
+        size = [size] * 3
+    sx, sy, sz = size
+    pos = part.get("pos", [0, 0, 0])
+    rot = [math.radians(a) for a in part.get("rot", [0, 0, 0])]
+    if kind == "box":
+        o = prim("cube", name, parent, pos, (sx / 2, sy / 2, sz / 2), rot)
+        if part.get("bevel", min(size) * 0.15):
+            bevel(o, part.get("bevel", min(size) * 0.15), 3)
+    elif kind in ("sphere", "capsule"):
+        o = prim("sphere", name, parent, pos, (sx / 2, sy / 2, sz / 2), rot)
+        smooth(o, part.get("subdiv", 0))
+    elif kind == "cylinder":
+        o = prim("cylinder", name, parent, pos, (sx / 2, sy / 2, sz / 2), rot)
+        if part.get("bevel", 0.0):
+            bevel(o, part["bevel"], 3)
+        else:
+            for pl in o.data.polygons:
+                pl.use_smooth = len(pl.vertices) == 4
+    elif kind == "cone":
+        o = prim("cone", name, parent, pos, (sx / 2, sy / 2, sz / 2), rot, r2=part.get("top", 0))
+        smooth(o, 0)
+    elif kind == "torus":
+        bpy.ops.mesh.primitive_torus_add(major_radius=part.get("radius", 0.3), minor_radius=part.get("tube", 0.1),
+                                         major_segments=48, minor_segments=16)
+        o = active_obj()
+        o.name = name
+        o.parent = parent
+        o.location = pos
+        o.rotation_euler = rot
+        smooth(o, 0)
+    elif kind == "superbody":
+        o = superbody_mesh(name, sx, sy, sz, *part.get("exp", [0.45, 0.45]), nose=part.get("nose", 0.7),
+                           tail=part.get("tail", 0.9), taper=part.get("taper", 0.8), cut=part.get("cut"),
+                           seg=part.get("seg", 64), ring=part.get("ring", 32))
+        o.parent = parent
+        o.location = pos
+        o.rotation_euler = rot
+        if part.get("subdiv", 1):
+            mod = o.modifiers.new("subd", "SUBSURF")
+            mod.levels = mod.render_levels = part.get("subdiv", 1)
+    elif kind == "text":
+        o = text_obj(name, part.get("text", "?"), parent, size=sx, extrude=sy * 0.15, font_path=font)
+        o.location = pos
+        o.rotation_euler = [math.radians(90) + rot[0], rot[1], rot[2]]
+    else:
+        raise ValueError(f"prim desconocido: {kind}")
+    if "color" in part:
+        m = make_material(f"{name}_m", part["color"], part.get("material", "plastic"), part.get("emission", 0.0))
+        own = False
+    else:
+        m = default_mat
+        own = True
+    if o.type == "MESH":
+        set_mat(o, m)
+    else:
+        o.data.materials.append(m)
+    return o, own
+
+
+class Model(Actor):
+    """Actor compuesto por piezas primitivas ("parts"): sirve para autos, máquinas, muebles…
+    Las piezas sin "color" usan el color del actor (y cambian con la acción `color`)."""
+
+    def build(self, font):
+        sp = self.spec
+        self.root = empty(self.id)
+        self.squash = empty(self.id + "_squash", self.root)
+        mat = make_material(self.id + "_mat", sp.get("color", "#D62828"), sp.get("material", "glossy"))
+        self.mats = [mat]
+        wire = sp.get("wireframe")  # modo "plano de diseño": solo aristas luminosas
+        if wire:
+            mat = make_material(self.id + "_wire", sp.get("color", "#7FDBFF"), "emission", sp.get("emission", 4.0))
+            self.mats = [mat]
+        for i, part in enumerate(sp.get("parts", [])):
+            if wire:
+                part = {k: v for k, v in part.items() if k not in ("color", "material", "emission")}
+            o, _ = build_part(f"{self.id}_{i}", part, self.squash, mat, font)
+            if wire and o.type == "MESH":
+                w = o.modifiers.new("wire", "WIREFRAME")
+                w.thickness = float(wire) if not isinstance(wire, bool) else 0.012
+                w.use_replace = True
+            if "cutout" in part and o.type == "MESH":  # hueco (p. ej. cabina) por booleano
+                c = part["cutout"]
+                cut = prim("cube", f"{self.id}_{i}_cut", self.squash, c["pos"], [v / 2 for v in c["size"]])
+                cut.hide_render = True
+                cut.display_type = "WIRE"
+                b = o.modifiers.new("cut", "BOOLEAN")
+                b.operation = "DIFFERENCE"
+                b.object = cut
+        self.height = sp.get("height", 1.0)
+
+
+class Group(Actor):
+    """Pivote vacío: otros actores con "parent": "<id>" se mueven/giran con él (p. ej. tornamesa)."""
+
+    def build(self, font):
+        self.root = empty(self.id)
+        self.squash = empty(self.id + "_squash", self.root)
+
+
 # --------------------------------------------------------------------------- confeti
 
 
@@ -838,6 +1012,23 @@ def apply_action(a, st, t, actor, cues, collect):
     elif do == "pop_in":
         st["vis"] = ease("back", p) if t >= t0 else 0.0
         cue("pop", t0, 0.7)
+    elif do == "fly_in":  # llega desde un desplazamiento y encaja en su lugar ("clac")
+        if t < t0:
+            st["vis"] = 0.0
+        else:
+            st["vis"] = 1.0
+            off = a.get("from", [0, 0, 2.5])
+            k = 1 - ease(e or "out", p)
+            st["pos"] = [st["pos"][i] + off[i] * k for i in range(3)]
+            if "spin" in a:
+                st["rot"][2] += a["spin"] * k
+            if p >= 1:
+                dt = t - (t0 + dur)
+                if dt < 0.25:
+                    s = 1 - 0.12 * math.exp(-dt * 14) * math.cos(dt * 34)
+                    st["sq"] = [st["sq"][0] / math.sqrt(s), st["sq"][1] / math.sqrt(s), st["sq"][2] * s]
+        cue("whoosh", t0, 0.35)
+        cue(a.get("land_sfx", "clunk"), t0 + dur, 0.75)
     elif do == "pop_out":
         if t >= t0:
             st["vis"] *= 1 - ease("in_back", p)
@@ -919,7 +1110,7 @@ def apply_action(a, st, t, actor, cues, collect):
         raise ValueError(f"Acción desconocida '{do}'")
 
 
-DEFAULTS = {"move": 0.6, "hop": 0.6, "jump": 0.55, "fall": 0.9, "spin": 0.6, "turn": 0.4, "tilt": 0.4,
+DEFAULTS = {"fly_in": 0.7, "move": 0.6, "hop": 0.6, "jump": 0.55, "fall": 0.9, "spin": 0.6, "turn": 0.4, "tilt": 0.4,
             "squash": 0.35, "wobble": 0.8, "pop_in": 0.35, "pop_out": 0.3, "grow": 0.5, "shake": 0.6,
             "dance": 2.0, "color": 0.5, "look": 0.25, "talk": 1.0, "wave": 1.2, "arms_up": 0.3,
             "arms_down": 0.3, "emote": 1.2, "brow": 0.2, "eyes_closed": 0.15}
@@ -1036,10 +1227,19 @@ def main():
 
     actors = {}
     for a in spec.get("actors", []):
-        cls = {"character": Character, "prop": Prop, "array": ArrayActor}[a.get("type", "prop")]
+        cls = {"character": Character, "prop": Prop, "array": ArrayActor, "model": Model,
+               "group": Group}[a.get("type", "prop")]
         act = cls(a)
         act.build(font)
         actors[act.id] = act
+
+    # jerarquía: actores hijos de otros (las posiciones pasan a ser relativas al padre)
+    for aid, act in actors.items():
+        par = act.spec.get("parent")
+        if par:
+            if par not in actors:
+                raise ValueError(f"'{aid}' tiene parent inexistente '{par}'")
+            act.root.parent = actors[par].squash if act.spec.get("parent_squash") else actors[par].root
 
     timeline = sorted(spec.get("timeline", []), key=lambda x: x["t"])
     by_actor = {k: [] for k in actors}
@@ -1059,7 +1259,7 @@ def main():
 
     # si un actor parte con pop_in/fall, empieza invisible
     for aid, acts in by_actor.items():
-        if aid in actors and acts and acts[0]["do"] in ("pop_in", "fall", "show"):
+        if aid in actors and acts and acts[0]["do"] in ("pop_in", "fall", "show", "fly_in"):
             actors[aid].visible_from_start = False
 
     cam = Cam(spec)
@@ -1104,7 +1304,8 @@ def main():
                     if bt <= t <= bt + 0.14:
                         st["blink"] = 1 - abs((t - bt) - 0.07) / 0.07
             for a in by_actor.get(aid, []):
-                if t < a["t"] and a["do"] not in ("pop_in", "fall"):
+                first_entry = a is by_actor[aid][0] and a["do"] in ("pop_in", "fall", "fly_in")
+                if t < a["t"] and not first_entry:
                     if collect:
                         apply_action(a, act.neutral(), -1, act, cues, True)
                     continue

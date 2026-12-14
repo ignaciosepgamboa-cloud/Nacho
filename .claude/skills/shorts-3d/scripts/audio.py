@@ -350,6 +350,51 @@ def sfx_gulp():
     return norm(x)
 
 
+def sfx_clunk():  # pieza metálica que encaja
+    d = 0.35
+    t = t_arr(d)
+    x = np.sin(2 * np.pi * np.cumsum(140 * np.exp(-t * 8) + 60) / SR) * exp_decay(len(t), 16)
+    for f, a, k in ((870, 0.35, 30), (1630, 0.25, 40), (2410, 0.15, 55)):
+        x += a * np.sin(2 * np.pi * f * t) * exp_decay(len(t), k)
+    x += hp_fast(noise(d, 31), 2000) * exp_decay(len(t), 70) * 0.5
+    return norm(x)
+
+
+def sfx_ratchet():  # llave de impacto "brrrt"
+    d = 0.6
+    out = np.zeros(int(d * SR))
+    tt = 0.0
+    k = 0
+    while tt < d - 0.03:
+        c = hp_fast(noise(0.02, 40 + k), 1500) * exp_decay(int(0.02 * SR), 200)
+        c += np.sin(2 * np.pi * 3100 * t_arr(0.02)) * exp_decay(int(0.02 * SR), 150) * 0.5
+        i = int(tt * SR)
+        out[i:i + len(c)] += c[:len(out) - i]
+        tt += 0.028
+        k += 1
+    return norm(out * env_adsr(len(out), 0.01, 0.05, 0.9, 0.08)) * 0.8
+
+
+def sfx_spray():  # pintura en aerosol
+    d = 1.2
+    x = hp_fast(noise(d, 33), 3500) * env_adsr(int(d * SR), 0.05, 0.1, 0.85, 0.25)
+    return norm(lp_fast(x, 9000)) * 0.6
+
+
+def sfx_engine_rev():  # V12: arranque + acelerón
+    d = 2.6
+    t = t_arr(d)
+    rpm = 1200 + 6300 * np.clip((t - 0.5) / 1.4, 0, 1) ** 1.6 * (1 - 0.25 * np.clip((t - 2.0) / 0.6, 0, 1))
+    f = rpm / 60 * 6  # 12 cilindros, 4 tiempos -> 6 explosiones por vuelta
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph + 0.3 * k) / k ** 0.9 for k in range(1, 14))
+    x = lp_fast(x, 3200) + 0.15 * lp_fast(noise(d, 34), 1500)
+    x *= (0.4 + 0.6 * np.clip((t - 0.3) / 1.0, 0, 1)) * env_adsr(len(t), 0.05, 0.1, 1.0, 0.4)
+    start = sfx_ratchet()[: int(0.4 * SR)] * 0.4
+    x[: len(start)] += start
+    return norm(np.tanh(x * 1.8))
+
+
 SFX = {k[4:]: v for k, v in globals().items() if k.startswith("sfx_") and callable(v)}
 
 
